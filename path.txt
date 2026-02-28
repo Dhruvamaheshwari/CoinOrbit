@@ -1,0 +1,15 @@
+⁡⁢⁣⁢⁡⁢⁣⁢F⁡⁢⁣⁢irst approch is simple and Eassy⁡
+    1. Building the Frontend , signup / sinin logic
+    2. Stocking the wallet creds in the DB
+
+    // ⁡⁣⁢⁢in this i use the prisma⁡ 
+    1. start the docker => docker ps {to check docker is start or not}
+    2. docker run -p 5432:5432 -e POSTGRES_PASSWORD=Dh@12345 -d postgres
+    3. in .env file => DATABASE_URL="postgres://postgres:Dh@4012345@localhost:5432/postgres"
+    4. now mirgrate the database = npx prisma migrate dev
+    5. to see the prisma db => npx prisma studio
+
+
+
+
+

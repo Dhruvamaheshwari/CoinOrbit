@@ -1,9 +1,8 @@
-/** @format */
-
 import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
+import db from "@/app/db";
+import { Keypair } from "@solana/web3.js";
 
-// signUp / Singin with google
 const handler = NextAuth({
   providers: [
     GoogleProvider({
@@ -11,18 +10,43 @@ const handler = NextAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
     }),
   ],
+
   callbacks: {
-    async signIn({ user, account, profile, email, credentials }) {
-      if (account?.provider === "google") {
-        const email = user.email;
-        if (!email) {
-          return false;
-        }
-        return true;
-      } else {
-        return false;
+    async signIn({ user, account }) {
+      if (account?.provider !== "google") return false;
+
+      const email = user.email;
+      if (!email) return false;
+
+      const existingUser = await db.user.findUnique({
+        where: { username: email },
+      });
+
+      if (!existingUser) {
+        const keypair = Keypair.generate();
+
+        await db.user.create({
+          data: {
+            username: email,
+            provider: "Google",
+            solWallet: {
+              create: {
+                publicKey: keypair.publicKey.toBase58(),
+                privateKey: Buffer.from(keypair.secretKey).toString("hex"),
+              },
+            },
+            inrWallet: {
+              create: {
+                balance: 0,
+              },
+            },
+          },
+        });
       }
+
+      return true;
     },
+
   },
 });
 
